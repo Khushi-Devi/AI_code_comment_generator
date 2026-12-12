@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Annotic — AST-Guided & Context-Aware Documentation</title>
+    <!-- Highlight.js for code syntax rendering -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="logo-icon">⚡</div>
+                <div>
+                    <h1>Annotic</h1>
+                    <p class="subtitle">LOCAL AI STUDIO  /  AST-GUIDED DOCUMENTATION</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <div id="ollama-status-badge" class="status-badge disconnected">
+                    <span class="status-dot"></span>
+                    <span id="ollama-status-text">Ollama: Checking...</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN WORKSPACE -->
+        <section class="studio-intro"><div><span class="eyebrow">DEVELOPER WORKSPACE</span><h2>Make your code speak.</h2><p>Paste source code. Detect its language automatically. Generate meaningful documentation locally.</p></div><div class="language-list"><span>Python</span><span>Java</span><span>C</span><span>C++</span><span>JavaScript</span></div></section>
+        <main class="workspace">
+            <!-- LEFT PANEL: SOURCE CODE INPUT -->
+            <section class="panel editor-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="icon">📝</span>
+                        <h2>Source Code</h2>
+                    </div>
+                    <div class="controls-group">
+                        <label for="language-select" class="sr-only">Language</label>
+                        <span id="detected-language" class="auto-language">◎ Auto detect</span>
+                        <input type="hidden" id="language-select" value="auto">
+                        <input type="file" id="file-upload-input" style="display: none;" accept=".py,.java,.c,.h,.cpp,.cc,.cxx,.hpp,.js,.mjs">
+                        <button id="upload-btn" class="btn btn-secondary" title="Upload Code File">
+                            <span>📁</span> Upload
+                        </button>
+                        <button id="example-btn" class="btn btn-secondary" title="Load Sample Code">
+                            <span>💡</span> Sample
+                        </button>
+                        <button id="clear-btn" class="btn btn-ghost" title="Clear Code">
+                            <span>🗑️</span> Clear
+                        </button>
+                    </div>
+                </div>
+                <div class="editor-wrapper">
+                    <textarea id="source-editor" class="code-textarea" spellcheck="false" placeholder="Paste or upload your source code here..."></textarea>
+                </div>
+                <div class="panel-footer">
+                    <button id="analyze-btn" class="btn btn-info">
+                        <span>🔍</span> Analyze AST Structure
+                    </button>
+                </div>
+            </section>
+
+            <!-- CENTER CONTROLS & PIPELINE ACTION AREA -->
+            <section class="action-bar">
+                <div class="style-selector-group">
+                    <label class="section-label">Comment Style</label>
+                    <div class="style-options">
+                        <label class="style-option">
+                            <input type="radio" name="comment-style" value="short">
+                            <span class="radio-card">
+                                <strong>Short</strong>
+                                <small>Concise summary</small>
+                            </span>
+                        </label>
+                        <label class="style-option">
+                            <input type="radio" name="comment-style" value="detailed" checked>
+                            <span class="radio-card">
+                                <strong>Detailed</strong>
+                                <small>Logic & edge cases</small>
+                            </span>
+                        </label>
+                        <label class="style-option">
+                            <input type="radio" name="comment-style" value="beginner-friendly">
+                            <span class="radio-card">
+                                <strong>Beginner</strong>
+                                <small>Simple explanations</small>
+                            </span>
+                        </label>
+                        <label class="style-option">
+                            <input type="radio" name="comment-style" value="docstring">
+                            <span class="radio-card">
+                                <strong>Docstring</strong>
+                                <small>API & function docs</small>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="generate-action-group">
+                    <button id="generate-btn" class="btn btn-primary btn-large">
+                        <span>✨</span> Generate Comments
+                    </button>
+
+                    <!-- Pipeline Execution Progress Indicator -->
+                    <div id="pipeline-status" class="pipeline-status hidden">
+                        <div class="spinner"></div>
+                        <div class="step-sequence">
+                            <span id="step-analyzing" class="step">Analyzing</span>
+                            <span class="step-arrow">→</span>
+                            <span id="step-building" class="step">Building Context</span>
+                            <span class="step-arrow">→</span>
+                            <span id="step-generating" class="step">Generating</span>
+                            <span class="step-arrow">→</span>
+                            <span id="step-validating" class="step">Validating</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT PANEL: COMMENTED SOURCE CODE OUTPUT -->
+            <section class="panel output-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="icon">✨</span>
+                        <h2>Commented Source Code</h2>
+                    </div>
+                    <div class="controls-group">
+                        <button id="copy-btn" class="btn btn-secondary" title="Copy Output to Clipboard">
+                            <span>📋</span> Copy
+                        </button>
+                        <button id="download-btn" class="btn btn-secondary" title="Download Source File">
+                            <span>💾</span> Download
+                        </button>
+                        <button id="regenerate-btn" class="btn btn-secondary" title="Regenerate Comments">
+                            <span>🔄</span> Regenerate
+                        </button>
+                    </div>
+                </div>
+                <div class="editor-wrapper output-wrapper">
+                    <pre><code id="output-code" class="python"># Your commented code will appear here after generation...</code></pre>
+                </div>
+            </section>
+        </main>
+
+        <!-- ANALYSIS METRICS PANEL -->
+        <section id="analysis-panel" class="analysis-panel">
+            <div class="analysis-panel-header">
+                <h3>📊 AST & Code Complexity Analysis</h3>
+                <span id="analysis-status-pill" class="badge">Awaiting Code Analysis</span>
+            </div>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <span class="metric-label">Detected Language</span>
+                    <span id="metric-language" class="metric-value">—</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Functions</span>
+                    <span id="metric-functions" class="metric-value">0</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Variables</span>
+                    <span id="metric-variables" class="metric-value">0</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Loops</span>
+                    <span id="metric-loops" class="metric-value">0</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Conditions</span>
+                    <span id="metric-conditions" class="metric-value">0</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Return Nodes</span>
+                    <span id="metric-returns" class="metric-value">0</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Max Nesting Depth</span>
+                    <span id="metric-nesting" class="metric-value">0</span>
+                </div>
+                <div class="metric-card">
+                    <span class="metric-label">Cyclomatic Complexity</span>
+                    <span id="metric-complexity" class="metric-value">0 <small>(Low)</small></span>
+                </div>
+                <div class="metric-card highlight">
+                    <span class="metric-label">Comment Need Level</span>
+                    <span id="metric-comment-need" class="metric-value">Low</span>
+                </div>
+            </div>
+
+            <div id="comment-targets-list" class="targets-list-container hidden">
+                <h4>Identified Comment Targets:</h4>
+                <ul id="targets-ul"></ul>
+            </div>
+        </section>
+
+        <!-- NOTIFICATION / TOAST -->
+        <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
