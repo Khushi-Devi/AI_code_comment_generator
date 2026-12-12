@@ -1,1 +1,0 @@
-"""JOVAC Studio backend package."""
