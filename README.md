@@ -1,4 +1,4 @@
-# JOVAC — AI Code Comment Generator / Local AI Studio
+# AI Code Comment Generator / Local AI Studio
 
 Automatic language detection, grammar-based source analysis and local AI comment generation.
 
