@@ -3,13 +3,12 @@
 Automatic language detection, grammar-based source analysis and local AI comment generation.
 
 ## Start on Windows
-1. Extract this ZIP into a new folder. Keep the older project as a backup.
-2. Stop the older application if port 5000 is in use.
-3. Open the inner jovac folder and double-click run_app.bat, or run:
+1. Clone or extract this repository into a new folder. Keep the older project as a backup.
+2. Open the inner jovac folder and double-click run_app.bat, or run:
    powershell -NoProfile -ExecutionPolicy Bypass -File .\START_PROJECT.ps1
-4. First run installs dependencies into .venv (internet required).
-5. Ollama must be installed. The launcher checks for qwen2.5-coder:3b.
-6. Open http://127.0.0.1:5000.
+3. First run installs dependencies into .venv (internet required).
+4. Ollama must be installed. The launcher checks for qwen2.5-coder:3b.
+5. Open http://127.0.0.1:5000.
 
 ## Language detection
 Paste or upload Python, Java, C, C++ or JavaScript. There is no manual selector.
